@@ -1,0 +1,256 @@
+<title>Fill Maker Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the plug-in at its real size (1280 x 820) built from the kit's own images, scaled to the page; the open
+   questions below it, each with a pick and a note that saves for Claude. */
+:root {
+  --bg: #0b0b0c; --card: #141517; --line: #26282c;
+  --ink: #c9ccd1; --dim: #8e939a; --faint: #5d6168; --value: #e4e6ea;
+  --ochre: #d39a3f; --mint: #84c7a8; --violet: #9d8fe0;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Barlow", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 1280px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+h1 { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 20px; letter-spacing: 0.28em; text-transform: uppercase; }
+.sub { margin: 0; color: var(--dim); font-size: 14px; max-width: 70ch; line-height: 1.45; }
+.frame { width: 100%; overflow: hidden; border-radius: 8px; }
+#stage { position: relative; width: 1280px; height: 820px; transform-origin: 0 0; background: #161615; }
+#stage * { position: absolute; box-sizing: border-box; }
+.img { background-size: 100% 100%; }
+#stage .disp > span { position: static; }
+.cap { font-family: var(--cond); font-weight: 600; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); white-space: nowrap; text-shadow: 0 -1px 0 rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06); }
+.lab { font-family: var(--body); font-weight: 500; font-size: 12.5px; color: var(--ink); white-space: nowrap; text-align: center; }
+.val { font-family: var(--mono); font-size: 12px; color: var(--value); white-space: nowrap; text-align: center; }
+.dimv { color: var(--faint); }
+.key { border-style: solid; border-color: transparent; border-image: url(kit/gkey-up@2x.png) 14 fill / 7px stretch; display: flex; align-items: center; justify-content: center; font-family: var(--body); font-weight: 500; font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.key.on { border-image-source: url(kit/gkey-down@2x.png); color: var(--ochre); }
+.key .lamp { position: static !important; width: 10px; height: 10px; margin-right: 8px; background-image: url(kit/glamp-off@2x.png); background-size: 100% 100%; flex: none; }
+.key.lit .lamp { background-image: url(kit/glamp-on@2x.png); box-shadow: 0 0 6px 1px rgba(211,154,63,.75); border-radius: 50%; }
+.key.lit { color: var(--value); }
+.disp { border-style: solid; border-color: transparent; border-image: url(kit/gdisplay@2x.png) 12 fill / 6px stretch; font-family: var(--mono); font-size: 12.5px; color: var(--ochre); display: flex; align-items: center; padding-left: 14px !important; white-space: nowrap; }
+.disp.plain { color: var(--value); }
+.disp.menu::after { content: ""; position: absolute; right: 18px; top: 50%; width: 6px; height: 6px; border-right: 1.4px solid #7c7f85; border-bottom: 1.4px solid #7c7f85; transform: translateY(-70%) rotate(45deg); }
+.track { border-style: solid; border-color: transparent; border-image: url(kit/gtrack-28@2x.png) 34 fill / 17px stretch; }
+.seg { border-style: solid; border-color: transparent; border-image: url(kit/gslider-28@2x.png) 30 fill / 15px stretch; }
+.segt { display: flex; align-items: center; justify-content: center; font-family: var(--body); font-weight: 500; font-size: 12.5px; color: var(--faint); }
+.segt.on { color: var(--value); }
+.knob { background-size: 100% 100%; }
+.ptr { width: 2.5px; border-radius: 2px; background: #e6e7ea; transform-origin: 50% 100%; box-shadow: 0 0 2px rgba(0,0,0,.6); }
+.ptr.ochre { background: var(--ochre); }
+.seam { width: 1px; background: #0e0f11; box-shadow: 1px 0 0 rgba(255,255,255,.07); }
+.screen { border-radius: 6px; background: #050506; box-shadow: inset 0 2px 6px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.07), 0 -1px 0 rgba(0,0,0,.6); overflow: hidden; }
+.sheen { left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,0)); pointer-events: none; }
+.rim { inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); pointer-events: none; }
+.slot { height: 6px; border-radius: 3px; background: #030304; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.08); }
+.thumb { width: 16px; height: 26px; border-radius: 3px; background: linear-gradient(#2c2d31, #1b1c1f); box-shadow: 0 2px 3px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14); }
+.thumb::after { content: ""; position: absolute; left: 3px; right: 3px; top: 12px; height: 1px; background: #070708; box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+.tick { width: 1px; background: #4a4d53; }
+.word { font-family: var(--body); font-weight: 600; font-size: 22px; letter-spacing: 0.3em; color: #cfd2d6; white-space: nowrap; text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.07); }
+.mono { font-family: var(--mono); white-space: nowrap; }
+/* questions */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.q h2 { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+.q p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--dim); }
+.opts { display: grid; gap: 6px; }
+.opt { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-size: 13.5px; line-height: 1.4; cursor: pointer; }
+.opt b { color: var(--value); font-weight: 600; }
+.opt .rec { color: var(--ochre); font-size: 12px; }
+input[type=radio] { accent-color: var(--ochre); margin-top: 3px; }
+textarea { width: 100%; min-height: 48px; background: #0c0c0d; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: 13.5px/1.4 var(--body); padding: 7px; }
+.savebar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 13px var(--body); letter-spacing: .04em; color: var(--value); background: #1d1e21; border: 1px solid #000; border-top-color: #34363b; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+#msg { color: var(--dim); font-size: 13px; }
+.notes { font-size: 13px; color: var(--dim); line-height: 1.5; margin: 0; padding-left: 18px; }
+</style>
+
+<main>
+  <header>
+    <h1>Fill Maker · in the Lever look</h1>
+    <p class="sub">Fill Maker 1.0's layout and every control, rebuilt from the kit's real rendered parts on the graphite plate. Not working: it's a picture to agree before I build. The questions underneath each have my pick; change any, add notes, then save.</p>
+  </header>
+  <div class="frame" id="frame"><div id="stage" aria-label="Fill Maker mockup in the Lever look"></div></div>
+  <ul class="notes">
+    <li>Window 1280 × 820 (1.0 is 1240 × 760), the same plate and rails as Scatter; sizes 100 to 200 % as the others.</li>
+    <li>Kept from 1.0: the three columns, every control and its place in the order; the four tabs on the right (Variation shown; Pitch, Groove and More keep 1.0's contents in kit parts).</li>
+    <li>New, from the family: the help line along the foot (what the control under the mouse does), the Aperture badge in place of the LEVERSTUDIOS text, the Spotlight.</li>
+    <li>The pattern screen here is drawn by the page; in the build it is a rendered screen with the shared glass, like Scatter's cloud. The Behaviour slider's thumb will be the kit's graphite thumb (rendered at build).</li>
+  </ul>
+
+  <section class="qs" aria-label="Open questions">
+    <div class="q" data-q="finish"><h2>1 · Finish</h2>
+      <p>Which plate Fill Maker sits on.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="finish" value="graphite" checked><span><b>Graphite</b> <span class="rec">my pick</span><br>Black, like Splinter and Scatter. A dense, screen-led tool fits the dark family.</span></label>
+        <label class="opt"><input type="radio" name="finish" value="aluminium"><span><b>Aluminium</b><br>Bright brushed plate and walnut, like Lilt.</span></label>
+      </div>
+      <textarea id="n-finish" aria-label="Notes on the finish" placeholder="Notes"></textarea></div>
+    <div class="q" data-q="screen"><h2>2 · Pattern screen</h2>
+      <p>One of the three display types (S1: each instrument picks one).</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="screen" value="oled" checked><span><b>OLED</b> <span class="rec">my pick</span><br>True black, crisp, a soft glow: dense note data reads best, like Scatter's cloud.</span></label>
+        <label class="opt"><input type="radio" name="screen" value="lcd"><span><b>Degraded LCD</b><br>Splinter's: ghosting and wobble. Character, but a roll you edit should sit still.</span></label>
+        <label class="opt"><input type="radio" name="screen" value="vfd"><span><b>VFD</b><br>Lilt's mint glow. Warm, but it would make the notes all one colour.</span></label>
+      </div>
+      <textarea id="n-screen" aria-label="Notes on the screen" placeholder="Notes"></textarea></div>
+    <div class="q" data-q="notes"><h2>3 · Note colour</h2>
+      <p>The notes are data, so they take a palette colour, not ochre (D2: ochre is for state). Selected notes get an ochre edge.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="notes" value="mint" checked><span><b>Mint</b> <span class="rec">my pick</span><br>Closest to 1.0's teal, so it still feels like Fill Maker.</span></label>
+        <label class="opt"><input type="radio" name="notes" value="violet"><span><b>Violet</b><br>Scatter's layer A colour.</span></label>
+      </div>
+      <textarea id="n-notes" aria-label="Notes on the note colour" placeholder="Notes"></textarea></div>
+    <div class="q" data-q="generate"><h2>4 · The Generate key</h2>
+      <p>1.0 made it a big orange button. Ochre is now for state only.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="generate" value="key" checked><span><b>A big kit key, bright word</b> <span class="rec">my pick</span><br>Largest key on the face; its size makes it the first thing you see.</span></label>
+        <label class="opt"><input type="radio" name="generate" value="lamp"><span><b>Big key with a lamp</b><br>The same, plus a lamp that lights while a new fill is fresh (unheard). A state, so ochre is allowed.</span></label>
+      </div>
+      <textarea id="n-generate" aria-label="Notes on Generate" placeholder="Notes"></textarea></div>
+    <div class="q" data-q="layout"><h2>5 · The layout</h2>
+      <p>1.0's three columns kept, in kit parts, the help line added at the foot.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="layout" value="ok" checked><span><b>OK as drawn</b> <span class="rec">my pick</span></span></label>
+        <label class="opt"><input type="radio" name="layout" value="change"><span><b>Change something</b> (say what in the notes)</span></label>
+      </div>
+      <textarea id="n-layout" aria-label="Notes on the layout" placeholder="Notes"></textarea></div>
+  </section>
+  <div class="savebar"><button id="save" type="button">Save my answers</button><span id="msg">Saved answers go straight to Claude.</span></div>
+</main>
+
+<script>
+const st = document.getElementById('stage');
+const el = (cls, x, y, w, h, html = '', style = '') => { const d = document.createElement('div'); d.className = cls; d.style.cssText = `left:${x}px;top:${y}px;${w != null ? `width:${w}px;` : ''}${h != null ? `height:${h}px;` : ''}${style}`; if (html) d.innerHTML = html; st.appendChild(d); return d; };
+const img = (src, x, y, w, h, extra = '') => el('img', x, y, w, h, '', `background-image:url(kit/${src});${extra}`);
+const M = 3;   // the kit's shadow margin round keys, switches and windows
+const key = (x, y, w, h, text, o = {}) => { const d = el('key' + (o.on ? ' on' : '') + (o.lit ? ' lit' : ''), x - M, y - M, w + 2 * M, h + 2 * M, (o.lamp ? '<span class="lamp"></span>' : '') + text, o.style || ''); return d; };
+const disp = (x, y, w, h, text, cls = '') => el('disp ' + cls, x - M, y - M, w + 2 * M, h + 2 * M, text);
+const cap = (x, y, t) => el('cap', x, y, null, null, t);
+const BODY = { 36: 50, 44: 61, 56: 78, 72: 100 };
+const knob = (cx, cy, size, frac, label, value, o = {}) => {
+  const b = BODY[size]; img(`gknob-${size}@2x.png`, cx - b / 2, cy - b / 2, b, b);
+  const a = -135 + 270 * frac, len = size * 0.8 * 0.3;
+  el('ptr' + (o.ochre ? ' ochre' : ''), cx - 1.25, cy - size * 0.4 + size * 0.8 * 0.08, null, len, '', `transform-origin:50% ${size * 0.4 - size * 0.8 * 0.08}px;transform:rotate(${a}deg)`);
+  if (label) el('lab', cx - 50, cy + size / 2 + 6, 100, null, label);
+  if (value) el('val' + (o.dim ? ' dimv' : ''), cx - 50, cy + size / 2 + 22, 100, null, value);
+};
+const seamV = (x, y, h) => el('seam', x, y, null, h);
+
+// ---- the frame: rails, plate, screws ----
+img('rail-left@2x.png', 10, 10, 18, 800, 'border-radius:4px 0 0 4px');
+img('rail-right@2x.png', 1252, 10, 18, 800, 'border-radius:0 4px 4px 0');
+img('plate-graphite@2x.png', 28, 10, 1224, 800);
+for (const [x, y] of [[35, 17], [1236, 17], [35, 794], [1236, 794]]) el('', x, y, 9, 9, '', 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3b40,#0d0e10 70%);box-shadow:0 1px 0 rgba(255,255,255,.07)');
+
+// ---- header ----
+el('word', 52, 24, null, null, 'FILL MAKER');
+cap(300, 34, 'Preset');
+disp(352, 26, 220, 28, 'Broken Build', 'menu');
+key(582, 26, 28, 28, '‹'); key(616, 26, 28, 28, '›'); key(652, 26, 60, 28, 'Save');
+el('', 1196, 22, 32, 27, '', 'background:url(kit/aperture.svg) center/contain no-repeat;opacity:.55;filter:invert(1)');
+
+// ---- left column ----
+key(52, 78, 280, 60, 'GENERATE', { style: 'font-family:var(--body);font-weight:600;font-size:19px;letter-spacing:.32em;color:#eceef1' });
+key(52, 150, 136, 30, 'Regenerate'); key(196, 150, 136, 30, 'Mutate');
+cap(52, 198, 'Generation');
+knob(122, 246, 56, 0.6, 'Density', '60%'); knob(262, 246, 56, 0.55, 'Complexity', '55%');
+cap(52, 330, 'Behaviour');
+el('slot', 52, 356, 280, 6);
+for (let i = 0; i <= 10; i++) el('tick', 54 + i * 27.6, 367, null, i % 5 === 0 ? 6 : 3);
+el('thumb', 52 + 0.45 * 280 - 8, 346, null, null);
+el('cap', 52, 380, null, null, 'Conventional', 'font-size:9.5px'); el('cap', 272, 380, null, null, 'Unhinged', 'font-size:9.5px');
+el('val', 172, 378, 40, null, '45%');
+cap(52, 404, 'Length'); cap(196, 404, 'Resolution');
+disp(52, 420, 136, 28, '2 bars', 'menu plain'); disp(196, 420, 136, 28, '1/16', 'menu plain');
+knob(78, 488, 36, 0.5, 'Beats', '4.00', { dim: 1 }); knob(146, 488, 36, 0.4, 'Per beat', '6/beat', { dim: 1 });
+knob(214, 488, 36, 0.0, 'Swing', '0%'); knob(282, 488, 36, 0.0, 'Humanise', '0%');
+cap(52, 556, 'Velocity');
+knob(78, 598, 36, 0.75, 'Velocity', '96'); knob(146, 598, 36, 0.25, 'Variation', '25%');
+knob(214, 598, 36, 0.5, 'Accents', '50%'); knob(282, 598, 36, 0.25, 'Ghosts', '25%');
+cap(52, 670, 'Curve'); disp(52, 686, 136, 28, 'Flat', 'menu plain');
+knob(282, 692, 36, 0.5, 'Depth', '50%');
+seamV(342, 76, 672);
+
+// ---- the pattern screen ----
+cap(352, 82, 'Pattern');
+el('mono', 420, 82, null, null, '1/8T ratchet 7 + prob 1 · 5/beat ratchet · 1/16 prob 5 · Build + Burst', 'font-size:10px;color:var(--faint);width:400px;overflow:hidden;text-overflow:ellipsis');
+key(838, 76, 24, 22, '−'); key(868, 76, 24, 22, '+'); key(898, 76, 32, 22, 'Fit');
+const scr = el('screen', 352, 106, 578, 548);
+const S = (cls, x, y, w, h, html = '', style = '') => { const d = document.createElement('div'); d.className = cls; d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}`; if (html) d.innerHTML = html; scr.appendChild(d); return d; };
+const pitches = ['G#1 44', 'G1 43', 'F#1 42', 'F1 41', 'E1 40', 'D#1 39', 'D1 38', 'C#1 37', 'C1 36', 'B0 35'];
+const rollTop = 22, rowH = 46, left = 58, W = 578 - left - 8;
+S('', 0, 0, 578, 18, '', 'border-bottom:1px solid #16181b');
+S('mono', left + 4, 3, 20, 12, '1', 'font-size:10px;color:var(--faint)'); S('mono', left + W / 2 + 4, 3, 20, 12, '2', 'font-size:10px;color:var(--faint)');
+pitches.forEach((p, i) => {
+  if (i % 2 === 1) S('', left, rollTop + i * rowH, W, rowH, '', 'background:rgba(255,255,255,.018)');
+  S('mono', 8, rollTop + i * rowH + 16, 48, 14, p, `font-size:10.5px;color:${[1, 2, 5, 6, 7].includes(i) ? 'var(--ink)' : 'var(--faint)'}`);
+});
+for (let i = 0; i <= 32; i++) S('', left + i * W / 32, rollTop, 1, rowH * 10, '', `background:${i % 16 === 0 ? 'rgba(132,199,168,.28)' : i % 4 === 0 ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.03)'}`);
+const notes = [[5, 0, 1.4], [5, 4.1, .12], [5, 4.6, .45], [5, 7.45, .1], [5, 7.6, .08], [5, 7.75, .1], [5, 7.9, .08], [5, 8.05, .1], [5, 8.25, .1], [7, 15.6, .3], [6, 16.9, .5], [7, 16.95, .45], [6, 18.2, .65], [1, 17.95, .4], [2, 19.55, .5], [2, 18.6, .06], [3, 19.6, .06]];
+const vx = q => left + q * W / 20.7;
+notes.forEach(([r, q, l], i) => S('', vx(q), rollTop + r * rowH + 4, Math.max(3, l * W / 20.7), rowH - 8, '', `border-radius:2px;background:var(--mint);box-shadow:0 0 8px rgba(132,199,168,.45);${i === 0 ? 'outline:1.5px solid var(--ochre);outline-offset:1px;' : ''}`));
+S('', 0, rollTop + rowH * 10, 578, 1, '', 'background:#1d2023');
+S('mono', 14, rollTop + rowH * 10 + 24, 40, 12, 'VEL', 'font-size:10px;color:var(--faint)');
+notes.forEach(([r, q], i) => { const h = 18 + (i * 37 % 40); const y0 = 548 - 10; S('', vx(q) + 1, y0 - h, 1.5, h, '', 'background:var(--mint)'); S('', vx(q) - 1.5, y0 - h - 3, 6, 6, '', 'border-radius:50%;background:var(--mint)'); });
+S('sheen', 0, 0, 578, 14); S('rim', 0, 0, 578, 548);
+
+// ---- under the screen ----
+key(352, 668, 132, 32, 'Audition', { lamp: 1 }); key(492, 668, 72, 32, 'Loop', { lamp: 1, lit: 1 });
+cap(580, 664, 'In Live'); disp(580, 680, 130, 26, 'Off', 'menu plain');
+el('mono', 352, 722, null, null, '16 notes · 2 bars · 120.0 BPM', 'font-size:10.5px;color:var(--faint)');
+key(620, 716, 80, 28, 'Pattern'); key(708, 716, 104, 28, 'Export MIDI'); key(820, 716, 110, 28, '⠿  Drag MIDI');
+seamV(940, 76, 672);
+
+// ---- right column (Variation tab) ----
+el('track', 950 - M, 76 - M, 278 + 2 * M, 28 + 2 * M);
+el('seg', 952 - M, 78 - M, 66.5 + 2 * M, 24 + 2 * M);
+['Variation', 'Pitch', 'Groove', 'More'].forEach((t, i) => el('segt' + (i === 0 ? ' on' : ''), 952 + i * 68.5, 78, 66.5, 24, t));
+cap(950, 120, 'Preservation');
+knob(990, 168, 56, 0.6, '', '');
+el('mono', 1036, 146, null, null, '60%', 'font-size:24px;color:var(--value)');
+el('', 1036, 180, 190, null, 'of this fill kept on Mutate', 'font-size:11.5px;color:var(--dim);font-family:var(--body)');
+cap(950, 216, 'Mutation');
+[['Timing', .6, '60%'], ['Velocity', .6, '60%'], ['Pitch', .4, '40%'], ['Density', .5, '50%']].forEach(([n, f, v], i) => knob(978 + i * 68, 254, 36, f, n, v));
+[['Structure', .4, '40%'], ['Subdiv', .3, '30%'], ['Chance', .2, '20%']].forEach(([n, f, v], i) => knob(978 + i * 68, 332, 36, f, n, v));
+cap(950, 398, 'Engines');
+[['Probability', 1], ['Euclidean', 0], ['Ratchet', 1], ['Permutation', 1], ['Polyrhythm', 0]].forEach(([n, on], i) => key(950 + (i % 2) * 142, 414 + Math.floor(i / 2) * 30, 136, 24, n, { lamp: 1, lit: on, style: 'justify-content:flex-start;padding-left:10px' }));
+cap(950, 510, 'Grammars');
+[['Build', 1], ['Release', 0], ['Burst', 1], ['Call + Response', 0], ['Acceleration', 0], ['Deceleration', 0], ['Interruption', 0], ['Escalation', 0], ['Displacement', 1], ['Fragmentation', 0]].forEach(([n, on], i) => key(950 + (i % 2) * 142, 526 + Math.floor(i / 2) * 28, 136, 22, n, { lamp: 1, lit: on, style: 'justify-content:flex-start;padding-left:10px;font-size:12px' }));
+cap(950, 676, 'Seed');
+disp(990, 670, 150, 26, '00000007', 'plain'); key(1148, 670, 80, 26, 'Lock', { lamp: 1 });
+disp(950, 714, 140, 28, '<span style="color:var(--faint)">3/3 · Regenerate</span>', 'plain');
+key(1098, 714, 62, 28, 'Undo'); key(1166, 714, 62, 28, 'Redo', { style: 'color:var(--faint)' });
+
+// ---- the help line along the foot ----
+disp(52, 768, 1176, 24, '<span style="color:var(--ochre)">Generate</span>&nbsp;&nbsp;<span style="color:var(--ink)">A new fill from a new seed (the same one when the seed is locked).</span><span style="position:absolute;right:16px;color:var(--faint)">100%</span>', 'plain');
+
+// ---- scale to the page ----
+const frame = document.getElementById('frame');
+const fit = () => { const k = Math.min(1, frame.clientWidth / 1280); st.style.transform = `scale(${k})`; frame.style.height = 820 * k + 'px'; };
+addEventListener('resize', fit); fit();
+
+// ---- answers: one document Claude reads ----
+const msg = document.getElementById('msg');
+const qs = ['finish', 'screen', 'notes', 'generate', 'layout'];
+document.getElementById('save').addEventListener('click', async () => {
+  try {
+    const db = await (window.claude?.use ? claude.use('db') : null);
+    if (!db) { msg.textContent = 'Saving isn\'t available in this view. Tell Claude your picks instead.'; return; }
+    const doc = { savedAt: new Date().toISOString() };
+    for (const q of qs) { doc[q] = document.querySelector(`input[name=${q}]:checked`)?.value || ''; doc[q + 'Note'] = document.getElementById('n-' + q).value; }
+    await db.doc('answers/fill-maker').set(doc);
+    msg.textContent = 'Saved. Claude will pick it up.';
+  } catch (e) { msg.textContent = 'Couldn\'t save (' + (e?.code || e?.message || 'error') + '). Try again, or tell Claude.'; }
+});
+(async () => { try {
+  const db = await (window.claude?.use ? claude.use('db') : null); if (!db) return;
+  const d = await db.doc('answers/fill-maker').get(); const v = d?.data ? d.data() : d; if (!v || !v.finish) return;
+  for (const q of qs) { const r = document.querySelector(`input[name=${q}][value="${v[q]}"]`); if (r) r.checked = true; document.getElementById('n-' + q).value = v[q + 'Note'] || ''; }
+  msg.textContent = 'Showing your saved answers.';
+} catch (e) {} })();
+</script>
