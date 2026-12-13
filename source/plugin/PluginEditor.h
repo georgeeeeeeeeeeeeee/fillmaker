@@ -1,6 +1,7 @@
 #pragma once
-// The editor. Three areas: GENERATION (left), PATTERN (centre), VARIATION (right); presets along the
-// top. Keys: G generate, R regenerate, M mutate, Space audition, Cmd+Z / Cmd+Shift+Z undo / redo.
+// The editor, in the Lever look (graphite; design/fill-maker-mockup.html, George's OK 14 Dec 2026): a 1280 x 820 face
+// scaled for 100-200 %. Three columns: GENERATION (left), PATTERN (centre), VARIATION (right); presets along the
+// top, the help line along the foot. Keys: G generate, R regenerate, M mutate, Space audition, Cmd+Z / Cmd+Shift+Z.
 
 #include "plugin/Panels.h"
 #include "plugin/PatternView.h"
@@ -21,6 +22,21 @@ private:
     bool dragging = false;
 };
 
+// The help line: the control under the mouse (its name in ochre, then what it does); the window size at its right
+// (a menu: 100, 125, 150, 200 %).
+class HelpLine final : public juce::Component
+{
+public:
+    void set (const juce::String& name, const juce::String& text);
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    std::function<void (int)> onScale;
+    int scale = 100;
+
+private:
+    juce::String name, text;
+};
+
 class FillMakerEditor final : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -34,6 +50,15 @@ public:
     lvrs::Spotlight& getSpotlight() { return *spotlight; }
 
 private:
+    struct Face final : public juce::Component
+    {
+        explicit Face (FillMakerEditor& e) : ed (e) {}
+        void paint (juce::Graphics& g) override { ed.paintFace (g); }
+        FillMakerEditor& ed;
+    };
+    void paintFace (juce::Graphics&);
+    void setScale (int percent);
+    void updateHelp();
     void timerCallback() override;
     void doMutate();
     void buildPresetMenu();
@@ -42,6 +67,11 @@ private:
 
     Look look;
     FillMakerProcessor& proc;
+    Face face { *this };
+    HelpLine help;
+    lvrs::GlassLayer glass;   // over the pattern screen (lever-design S5)
+    juce::Component* helpFor = nullptr;
+    bool helpShown = false;
     GenerationPanel generation;
     VariationPanel variation;
     PatternView roll;
@@ -52,9 +82,8 @@ private:
     Menu playMode, phrase;
     DragHandle drag;
     juce::Label structure, status;
-    juce::Rectangle<int> top, centre;
+
     std::unique_ptr<juce::FileChooser> chooser;
-    juce::TooltipWindow tips { this, 700 };
     std::vector<juce::File> userPresetFiles;
     juce::String shownPreset;
     std::unique_ptr<lvrs::Spotlight> spotlight;   // shows what Key Map / MIDI Map / automation is moving

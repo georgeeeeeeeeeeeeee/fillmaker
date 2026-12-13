@@ -86,6 +86,13 @@ target_sources(fillmaker_plugin_code INTERFACE
 target_include_directories(fillmaker_plugin_code INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/source)
 target_link_libraries(fillmaker_plugin_code INTERFACE fillmaker_engine juce::juce_audio_utils juce::juce_audio_formats)
 
+# The Lever look (graphite finish): LeverLook.h, the kit's rendered parts and the fonts, from the lever-design
+# submodule (the repo is public, so the shared look comes in as a submodule, as Splinter's does).
+set(LEVER_DESIGN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/lever-design" CACHE PATH "The shared Lever look")
+include("${LEVER_DESIGN_DIR}/cmake/LeverDesign.cmake")
+lever_design_assets(FillMakerAssets FINISH graphite)
+target_link_libraries(fillmaker_plugin_code INTERFACE FillMakerAssets lever_design)
+
 target_link_libraries(FillMaker PRIVATE fillmaker_plugin_code PUBLIC
     juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 

@@ -5,16 +5,15 @@ namespace fm
 // ---------------------------------------------------------------------------------------------- drag
 void DragHandle::paint (juce::Graphics& g)
 {
-    const auto r = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (dragging ? ui::accent.withAlpha (0.25f) : ui::raised);
-    g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (ui::accent.withAlpha (0.8f));
-    g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    // Grip dots, then the words.
-    for (int i = 0; i < 3; ++i) for (int k = 0; k < 2; ++k) g.fillEllipse (8.0f + k * 5.0f, r.getCentreY() - 6.0f + i * 5.0f, 2.5f, 2.5f);
-    g.setColour (ui::text);
-    g.setFont (ui::label (10.5f));
-    g.drawText ("DRAG MIDI", getLocalBounds().withTrimmedLeft (18), juce::Justification::centred);
+    // A kit key with grip dots: drag it into Live.
+    const auto r = getLocalBounds().toFloat();
+    lvrs::Kit::key (g, r, dragging, ui::kFinish);
+    if (isMouseOver() && ! dragging) { g.setColour (juce::Colours::white.withAlpha (0.05f)); g.fillRoundedRectangle (r, 3.0f); }
+    g.setColour (dragging ? ui::accent : ui::dim);
+    for (int i = 0; i < 3; ++i) for (int k = 0; k < 2; ++k) g.fillEllipse (13.0f + (float) k * 4.5f, r.getCentreY() - 5.5f + (float) i * 4.5f, 2.2f, 2.2f);
+    const auto f = ui::word (12.5f);
+    g.setColour (dragging ? ui::accent : ui::ink);
+    lvrs::text (g, "Drag MIDI", 18.0f, r.getCentreY() - f.getHeight() * 0.5f, r.getWidth() - 20.0f, f, juce::Justification::centred);
 }
 
 void DragHandle::mouseDrag (const juce::MouseEvent& e)
@@ -36,22 +35,30 @@ FillMakerEditor::FillMakerEditor (FillMakerProcessor& p)
 {
     setLookAndFeel (&look);
     setWantsKeyboardFocus (true);
+    addAndMakeVisible (face);
+    face.setBounds (0, 0, 1280, 820);
     for (auto* c : std::initializer_list<juce::Component*> { &generation, &variation, &roll, &presets, &savePreset, &prevPreset, &nextPreset, &audition,
-                                                              &zoomIn, &zoomOut, &zoomFit, &exportMidi, &fileButton, &loop, &playMode, &phrase, &drag, &structure, &status })
-        addAndMakeVisible (*c);
+                                                              &zoomIn, &zoomOut, &zoomFit, &exportMidi, &fileButton, &loop, &playMode, &phrase, &drag, &structure, &status, &help })
+        face.addAndMakeVisible (*c);
+    face.addAndMakeVisible (glass);
+    help.onScale = [this] (int pct) { setScale (pct); };
     generation.generate.onClick = [this] { proc.generate(); };
     generation.regenerate.onClick = [this] { proc.regenerate(); };
     generation.mutate.onClick = [this] { doMutate(); };
     variation.undo.onClick = [this] { proc.undo(); };
     variation.redo.onClick = [this] { proc.redo(); };
-    styleAction (audition, ui::cool, ui::bg);
-    audition.getProperties().set ("fontSize", 12.0);
+    audition.getProperties().set ("style", "lamp");
     audition.setTooltip ("Hear the fill now, without starting Live (Space)");
     audition.onClick = [this] { proc.auditioning() ? proc.stopAudition() : proc.audition(); };
     zoomIn.onClick = [this] { roll.zoomBy (1.4); };
     zoomOut.onClick = [this] { roll.zoomBy (1.0 / 1.4); };
     zoomFit.onClick = [this] { roll.fit(); };
-    for (auto* b : { &zoomIn, &zoomOut, &zoomFit, &savePreset, &prevPreset, &nextPreset, &exportMidi, &fileButton }) styleAction (*b, ui::raised, ui::text);
+    savePreset.setButtonText ("Save");
+    prevPreset.setTooltip ("The previous preset");
+    nextPreset.setTooltip ("The next preset");
+    zoomIn.setTooltip ("Zoom in");
+    zoomOut.setTooltip ("Zoom out");
+    zoomFit.setTooltip ("Fit the whole fill");
     exportMidi.setTooltip ("Save the fill as a standard MIDI file (timing, lengths, pitch, velocity, tempo)");
     exportMidi.onClick = [this] {
         chooser = std::make_unique<juce::FileChooser> ("Export MIDI", juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Fill " + juce::String::toHexString ((juce::int64) proc.seed()).toUpperCase() + ".mid"), "*.mid");
@@ -82,18 +89,18 @@ FillMakerEditor::FillMakerEditor (FillMakerProcessor& p)
         shownPreset = proc.presetName();
     };
     buildPresetMenu();
-    structure.setFont (ui::mono (11.0f));
-    structure.setColour (juce::Label::textColourId, ui::dim);
+    structure.setFont (ui::mono (10.0f));
+    structure.setColour (juce::Label::textColourId, ui::faint);
     structure.setMinimumHorizontalScale (0.7f);
-    status.setFont (ui::mono (11.0f));
+    status.setFont (ui::mono (10.5f));
     status.setColour (juce::Label::textColourId, ui::faint);
-    status.setJustificationType (juce::Justification::centredRight);
-    spotlight = std::make_unique<lvrs::Spotlight> (p, *this);
+    status.setJustificationType (juce::Justification::centredLeft);
+    spotlight = std::make_unique<lvrs::Spotlight> (p, face);
     spotlight->onReveal = [this] (const juce::String&, juce::Component& c) {
         if (const int t = variation.tabOf (c); t >= 0) variation.showTab (t);
     };
-    addAndMakeVisible (*spotlight);
-    setSize (1240, 760);
+    face.addAndMakeVisible (*spotlight);
+    setScale ((int) proc.state().state.getProperty ("uiScale", 100));
     startTimerHz (30);
 }
 
@@ -210,86 +217,152 @@ void FillMakerEditor::timerCallback()
     variation.refresh();
     const bool on = proc.auditioning();
     audition.setButtonText (on ? "Stop" : "Audition");
-    styleAction (audition, on ? ui::warn : ui::cool, ui::bg);
+    if ((bool) audition.getProperties().getWithDefault ("lit", false) != on) { audition.getProperties().set ("lit", on); audition.repaint(); }
     phrase.setVisible (juce::roundToInt (proc.state().getRawParameterValue ("playMode")->load()) == 2);
     if (structure.getText() != proc.structure()) { structure.setText (proc.structure(), juce::dontSendNotification); structure.setTooltip (proc.structure()); }
     const auto& pt = proc.pattern();
     const double bars = pt.length / pt.beatsPerBar;
-    const juce::String st = juce::String ((int) pt.events.size()) + " notes   " + juce::String (bars, bars == std::floor (bars) ? 0 : 2) + (bars == 1.0 ? " bar" : " bars")
-                          + "   " + juce::String (proc.hostBpm(), 1) + " BPM";
+    const auto dot = juce::String::fromUTF8 (" \xc2\xb7 ");
+    const juce::String st = juce::String ((int) pt.events.size()) + " notes" + dot + juce::String (bars, bars == std::floor (bars) ? 0 : 2) + (bars == 1.0 ? " bar" : " bars")
+                          + dot + juce::String (proc.hostBpm(), 1) + " BPM";
     if (status.getText() != st && ! status.getText().startsWith ("Exported")) status.setText (st, juce::dontSendNotification);
     if (proc.presetName() != shownPreset) buildPresetMenu();
-    repaint (top);
+    updateHelp();
 }
 
-void FillMakerEditor::paint (juce::Graphics& g)
+void FillMakerEditor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xff161615)); }   // the face covers it
+
+// The face: the rails, the plate, its screws, the wordmark and badge, the column seams and the pattern's screen.
+// Positions are the mockup's (design/fill-maker-mockup.html), in the 1280 x 820 face.
+void FillMakerEditor::paintFace (juce::Graphics& g)
 {
-    g.fillAll (ui::bg);
-    // The wordmark.
-    g.setColour (ui::accent);
-    g.fillEllipse (16.0f, (float) top.getCentreY() - 5.0f, 10.0f, 10.0f);
-    g.setColour (ui::text);
-    g.setFont (juce::FontOptions (20.0f, juce::Font::bold).withKerningFactor (0.2f));
-    g.drawText ("FILL MAKER", 34, top.getY(), 200, top.getHeight(), juce::Justification::centredLeft);
-    g.setColour (ui::faint);
-    g.setFont (ui::label (9.5f));
-    g.drawText ("GENERATIVE DRUM FILLS", 188, top.getY() + 2, 200, top.getHeight(), juce::Justification::centredLeft);
-    g.drawText ("LEVERSTUDIOS", getWidth() - 140, top.getY(), 124, top.getHeight(), juce::Justification::centredRight);
-    // The pattern panel.
-    g.setColour (ui::panel);
-    g.fillRoundedRectangle (centre.toFloat(), 6.0f);
-    heading (g, centre.reduced (10, 0).withHeight (20).translated (0, 6), "Pattern");
+    using namespace lvrs;
+    g.fillAll (juce::Colour (0xff161615));
+    {
+        static const juce::Image rl = image ("rail-left@2x.png"), rr = image ("rail-right@2x.png"), plate = image ("plate-graphite@2x.png");
+        juce::Path l; l.addRoundedRectangle (10.0f, 10.0f, 18.0f, 800.0f, 4.0f, 4.0f, true, false, true, false);
+        juce::Path r; r.addRoundedRectangle (1252.0f, 10.0f, 18.0f, 800.0f, 4.0f, 4.0f, false, true, false, true);
+        { juce::Graphics::ScopedSaveState ss (g); g.reduceClipRegion (l); drawImage (g, rl, { 10.0f, 10.0f, 18.0f, 800.0f }); }
+        { juce::Graphics::ScopedSaveState ss (g); g.reduceClipRegion (r); drawImage (g, rr, { 1252.0f, 10.0f, 18.0f, 800.0f }); }
+        drawImage (g, plate, { 28.0f, 10.0f, 1224.0f, 800.0f });
+        g.setColour (juce::Colours::white.withAlpha (0.1f)); g.fillRect (28.0f, 10.0f, 1224.0f, 1.0f);
+    }
+    for (auto [x, y] : { std::pair { 35.0f, 17.0f }, { 1236.0f, 17.0f }, { 35.0f, 794.0f }, { 1236.0f, 794.0f } })
+    {   // the countersunk screws (K9), as Scatter's
+        const auto r = juce::Rectangle<float> (x, y, 9.0f, 9.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.08f)); g.fillEllipse (r.translated (0.0f, 1.0f));
+        juce::ColourGradient head (juce::Colour (0xff3a3b40), x + 3.0f, y + 2.7f, juce::Colour (0xff0d0e10), x + 8.0f, y + 8.0f, true);
+        g.setGradientFill (head); g.fillEllipse (r);
+    }
+    engraved (g, "FILL MAKER", 52.0f, 26.0f, 260.0f, Type::barlow (22.0f, 600, 0.3f), juce::Justification::left, juce::Colour (0xffcfd2d6), ui::kFinish);
+    caption (g, "Preset", 300.0f, 34.0f, ui::kFinish);
+    {   // the Aperture badge, pressed into the plate (K11)
+        const auto t = juce::AffineTransform::scale (32.0f / 210.0f).translated (1196.0f, 22.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.8f)); g.fillPath (aperturePath(), t.translated (0.0f, -1.0f));
+        g.setColour (juce::Colours::white.withAlpha (0.07f)); g.fillPath (aperturePath(), t.translated (0.0f, 1.0f));
+        g.setColour (juce::Colour (0xff9a9ea5)); g.fillPath (aperturePath(), t);
+    }
+    caption (g, "Pattern", 352.0f, 82.0f, ui::kFinish);
+    seam (g, 342.0f, 76.0f, 672.0f, ui::kFinish);
+    seam (g, 940.0f, 76.0f, 672.0f, ui::kFinish);
+    Kit::screen (g, roll.getBounds().toFloat(), ui::kFinish);   // live: in a cached layer large images came out blank
+}
+
+void FillMakerEditor::setScale (int percent)
+{
+    const int pct = percent == 125 || percent == 150 || percent == 200 ? percent : 100;
+    proc.state().state.setProperty ("uiScale", pct, nullptr);   // a property of the saved state, not a parameter
+    help.scale = pct;
+    const float k = (float) pct / 100.0f;
+    face.setTransform (juce::AffineTransform::scale (k));
+    setSize (juce::roundToInt (1280.0f * k), juce::roundToInt (820.0f * k));
+    help.repaint();
+}
+
+// The help line follows the mouse: the nearest component with a tooltip gives the words, the nearest with a name
+// (or a button's text) the name.
+void FillMakerEditor::updateHelp()
+{
+    auto* under = juce::Desktop::getInstance().getMainMouseSource().getComponentUnderMouse();
+    if (under == helpFor && helpShown) return;
+    helpFor = under;
+    helpShown = true;
+    juce::String name, tip;
+    for (auto* c = under; c != nullptr && c != &face; c = c->getParentComponent())
+    {
+        if (tip.isEmpty()) if (auto* t = dynamic_cast<juce::TooltipClient*> (c)) tip = t->getTooltip();
+        if (name.isEmpty()) name = c->getName().isNotEmpty() ? c->getName() : dynamic_cast<juce::TextButton*> (c) != nullptr ? dynamic_cast<juce::TextButton*> (c)->getButtonText() : juce::String();
+        if (tip.isNotEmpty() && name.isNotEmpty()) break;
+    }
+    if (under == nullptr || ! face.isParentOf (under) || tip.isEmpty())
+    {
+        name = {};
+        tip = "G generate, R regenerate, M mutate, Space audition. Drag MIDI into Live, or Export MIDI.";
+    }
+    else if (name.isEmpty()) name = "Pattern";
+    help.set (name, tip);
+}
+
+void HelpLine::set (const juce::String& n, const juce::String& t)
+{
+    if (n == name && t == text) return;
+    name = n; text = t;
+    repaint();
+}
+
+void HelpLine::paint (juce::Graphics& g)
+{
+    const auto r = getLocalBounds().toFloat();
+    lvrs::Kit::display (g, r, ui::kFinish);
+    const auto f = ui::mono (10.5f);
+    const float top = r.getCentreY() - f.getHeight() * 0.5f;
+    float x = 14.0f;
+    if (name.isNotEmpty())
+    {
+        g.setColour (ui::accent);
+        lvrs::text (g, name, x, top, 200.0f, f);
+        x += lvrs::textWidth (f, name) + 12.0f;
+    }
+    g.setColour (ui::ink);
+    lvrs::text (g, text, x, top, r.getWidth() - x - 80.0f, f);
+    g.setColour (ui::line); g.fillRect (r.getRight() - 62.0f, 5.0f, 1.0f, r.getHeight() - 10.0f);
+    g.setColour (ui::dim);
+    lvrs::text (g, juce::String (scale) + "%", r.getRight() - 56.0f, top, 36.0f, f, juce::Justification::right);
+    lvrs::downTriangle (g, r.getRight() - 13.0f, r.getCentreY(), 5.0f, ui::dim);
+}
+
+void HelpLine::mouseDown (const juce::MouseEvent& e)
+{
+    if (e.x < getWidth() - 62) return;
+    juce::PopupMenu m;
+    for (int p : { 100, 125, 150, 200 }) m.addItem (p, juce::String (p) + "%", true, p == scale);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [this] (int r) { if (r > 0 && onScale) onScale (r); });
 }
 
 void FillMakerEditor::resized()
 {
-    if (spotlight != nullptr) spotlight->setBounds (getLocalBounds());
-    auto r = getLocalBounds().reduced (10, 6);
-    top = r.removeFromTop (38);
-    {
-        auto t = top.withTrimmedLeft (330).withTrimmedRight (150);
-        auto right = t.removeFromRight (std::min (t.getWidth(), 460));
-        savePreset.setBounds (right.removeFromRight (100).reduced (0, 6));
-        right.removeFromRight (6);
-        nextPreset.setBounds (right.removeFromRight (26).reduced (0, 6));
-        prevPreset.setBounds (right.removeFromRight (26).reduced (0, 6));
-        right.removeFromRight (4);
-        presets.setBounds (right.reduced (0, 6));
-    }
-    r.removeFromTop (4);
-    generation.setBounds (r.removeFromLeft (300));
-    r.removeFromLeft (8);
-    variation.setBounds (r.removeFromRight (320));
-    r.removeFromRight (8);
-    centre = r;
-    auto c = r.reduced (10);
-    auto head = c.removeFromTop (22).withTrimmedLeft (70);
-    zoomFit.setBounds (head.removeFromRight (40));
-    zoomIn.setBounds (head.removeFromRight (26).withTrimmedLeft (2));
-    zoomOut.setBounds (head.removeFromRight (26).withTrimmedLeft (2));
-    head.removeFromRight (8);
-    structure.setBounds (head);
-    c.removeFromTop (6);
-    auto foot = c.removeFromBottom (78);
-    roll.setBounds (c);
-    // Row 1: hearing it. Row 2: taking it away.
-    foot.removeFromTop (6);
-    auto row = foot.removeFromTop (38);
-    audition.setBounds (row.removeFromLeft (124).withTrimmedTop (4));
-    row.removeFromLeft (6);
-    loop.setBounds (row.removeFromLeft (58).withTrimmedTop (9).withTrimmedBottom (3));
-    row.removeFromLeft (16);
-    playMode.setBounds (row.removeFromLeft (112));
-    row.removeFromLeft (6);
-    phrase.setBounds (row.removeFromLeft (124));
-    foot.removeFromTop (6);
-    row = foot.removeFromTop (28);
-    drag.setBounds (row.removeFromRight (116));
-    row.removeFromRight (6);
-    exportMidi.setBounds (row.removeFromRight (100));
-    row.removeFromRight (6);
-    fileButton.setBounds (row.removeFromRight (80));
-    row.removeFromRight (8);
-    status.setBounds (row);
+    // Positions in the face (the mockup's), whatever the window size.
+    presets.setBounds (352, 26, 220, 28);
+    prevPreset.setBounds (582, 26, 28, 28);
+    nextPreset.setBounds (616, 26, 28, 28);
+    savePreset.setBounds (652, 26, 60, 28);
+    generation.setBounds (32, 76, 300, 672);   // 20 px of room left of the column, for the first knobs' words
+    variation.setBounds (950, 76, 278, 672);
+    structure.setBounds (418, 76, 410, 20);
+    zoomOut.setBounds (838, 76, 24, 22);
+    zoomIn.setBounds (868, 76, 24, 22);
+    zoomFit.setBounds (898, 76, 32, 22);
+    roll.setBounds (352, 106, 578, 548);
+    glass.setScreen (roll.getBounds(), ui::kFinish);
+    audition.setBounds (352, 668, 132, 32);
+    loop.setBounds (492, 668, 72, 32);
+    playMode.setBounds (580, 664, 130, 42);
+    phrase.setBounds (718, 664, 130, 42);
+    status.setBounds (352, 716, 260, 24);
+    fileButton.setBounds (620, 716, 80, 28);
+    exportMidi.setBounds (708, 716, 104, 28);
+    drag.setBounds (820, 716, 110, 28);
+    help.setBounds (52, 768, 1176, 24);
+    if (spotlight != nullptr) spotlight->setBounds (face.getLocalBounds());
 }
 } // namespace fm

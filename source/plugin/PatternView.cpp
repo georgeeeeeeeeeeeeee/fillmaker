@@ -88,7 +88,7 @@ void PatternView::zoomBy (double f)
 
 void PatternView::resized()
 {
-    auto r = getLocalBounds();
+    auto r = getLocalBounds().reduced (6, 4);   // clear of the screen's rounded edge
     keys_ = r.removeFromLeft (kKeys);
     ruler_ = r.removeFromTop (kRuler);
     lane_ = r.removeFromBottom (kLane);
@@ -118,7 +118,12 @@ void PatternView::refresh()
 // ---------------------------------------------------------------------------------------------- paint
 void PatternView::paint (juce::Graphics& g)
 {
-    g.fillAll (ui::bg);
+    // An OLED (lever-design S8, as Scatter's cloud): the editor draws the kit's black screen behind, the glass over.
+    oled.paint (g, getLocalBounds(), 4.0f, [this] (juce::Graphics& c) { paintContent (c); });
+}
+
+void PatternView::paintContent (juce::Graphics& g)
+{
     const float rowH = (float) roll_.getHeight() / (high_ - low_ + 1);
     std::set<int> poolPitches;
     for (const auto& e : proc_.pool()) if (e.enabled) poolPitches.insert (e.pitch);
@@ -128,8 +133,7 @@ void PatternView::paint (juce::Graphics& g)
     {
         const float y = yAt (pt);
         const bool inPool = poolPitches.count (pt) > 0;
-        g.setColour (inPool ? ui::panel : ui::bg);
-        g.fillRect ((float) roll_.getX(), y, (float) roll_.getWidth(), rowH);
+        if (inPool) { g.setColour (ui::panel); g.fillRect ((float) roll_.getX(), y, (float) roll_.getWidth(), rowH); }
         g.setColour (ui::line.withAlpha (0.35f));
         g.drawHorizontalLine ((int) y, (float) roll_.getX(), (float) roll_.getRight());
         if (rowH >= 9.0f)
@@ -210,8 +214,8 @@ void PatternView::paint (juce::Graphics& g)
                 g.drawText (juce::String (juce::roundToInt (e.probability * 100)) + "%", r.reduced (2, 0), juce::Justification::centredLeft);
             }
         }
-        if (e.accent) { g.setColour (ui::accent); g.fillRect (r.withHeight (2.5f)); }
-        if (sel) { g.setColour (ui::selection); g.drawRoundedRectangle (r.expanded (0.5f), 2.0f, 1.5f); }
+        if (e.accent) { g.setColour (ui::text); g.fillRect (r.withHeight (2.5f)); }   // an accented hit (data, so pale, not ochre)
+        if (sel) { g.setColour (ui::accent); g.drawRoundedRectangle (r.expanded (1.0f), 2.5f, 1.5f); }   // selected: an ochre edge
         // Displaced off its grid position: a tick where it belongs.
         if (std::abs (e.offset) > 1.0e-4)
         {
@@ -222,7 +226,7 @@ void PatternView::paint (juce::Graphics& g)
         // Velocity stem.
         const float lx = xAt (e.time());
         const float top = lane_.getBottom() - 4.0f - v * (lane_.getHeight() - 10.0f);
-        g.setColour ((sel ? ui::selection : ui::cool).withAlpha (0.4f + 0.6f * v));
+        g.setColour ((sel ? ui::accent : ui::cool).withAlpha (0.4f + 0.6f * v));
         g.fillRect (juce::Rectangle<float> (lx, top, 2.0f, lane_.getBottom() - 4.0f - top));
         g.fillEllipse (lx - 2.0f, top - 2.0f, 6.0f, 6.0f);
     }

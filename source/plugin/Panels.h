@@ -63,7 +63,8 @@ private:
     int indexAt (int x) const noexcept;
     int first() const noexcept;
     FillMakerProcessor& proc;
-    int shownSize = -1, shownCursor = -1, cellW = 14;
+    int shownSize = -1, shownCursor = -1, cellW = 12;
+    static constexpr int kCellsX = 36;   // the count (3/3) sits left of the cells
 };
 
 class VariationPanel final : public juce::Component

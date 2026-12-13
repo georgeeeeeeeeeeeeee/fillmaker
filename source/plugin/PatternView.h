@@ -31,6 +31,7 @@ public:
     std::function<void()> onSelection;
 
     void paint (juce::Graphics&) override;
+    void paintContent (juce::Graphics&);
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -60,6 +61,7 @@ private:
     uint32_t shown_ = 0xffffffff;
     std::set<uint32_t> selected_;
     juce::Rectangle<int> keys_, ruler_, roll_, lane_;
+    lvrs::OledFx oled;   // the pattern screen as an OLED (lever-design S8)
     double pxPerBeat_ = 120.0, scroll_ = 0.0;
     int low_ = 36, high_ = 51;
     bool manualRange_ = false, dirty_ = false;

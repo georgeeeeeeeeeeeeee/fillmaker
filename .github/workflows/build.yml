@@ -47,6 +47,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true   # third_party/lever-design, the shared Lever look
 
       - name: Read version
         run: |
@@ -141,6 +143,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true   # third_party/lever-design, the shared Lever look
 
       - uses: actions/download-artifact@v8
         with:
